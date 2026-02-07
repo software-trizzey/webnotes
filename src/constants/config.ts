@@ -2,11 +2,11 @@ export const APP_NAME = 'WebNotes'
 
 export const SHORTCUTS = {
   command: {
-    default: 'Ctrl+Shift+E',
-    mac: 'Command+Shift+E',
+    default: 'Ctrl+Shift+L',
+    mac: 'Command+Shift+L',
   },
   display: {
-    default: 'Ctrl+Shift+E',
-    mac: 'Cmd+Shift+E',
+    default: 'Ctrl+Shift+L',
+    mac: 'Cmd+Shift+L',
   },
 } as const

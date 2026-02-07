@@ -20,8 +20,8 @@ export default defineManifest({
   commands: {
     'open-sidepanel': {
       suggested_key: {
-        default: 'Ctrl+Shift+E',
-        mac: 'Command+Shift+E',
+        default: 'Ctrl+Shift+L',
+        mac: 'Command+Shift+L',
       },
       description: 'Open WebNotes Sidebar',
     },

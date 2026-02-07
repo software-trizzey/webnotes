@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { APP_NAME } from '../constants/config'
 import '../styles/theme.css'
 import './App.css'
@@ -97,6 +97,7 @@ export default function App() {
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle')
   const [isReady, setIsReady] = useState(false)
   const noteRef = useRef<HTMLTextAreaElement>(null)
+  const panelWindowId = useRef<number | null>(null)
   const noteStateRef = useRef(note)
   const createdAtRef = useRef<number | null>(createdAt)
   const updatedAtRef = useRef<number | null>(updatedAt)
@@ -121,6 +122,13 @@ export default function App() {
     focusInput()
     window.addEventListener('focus', focusInput)
     return () => window.removeEventListener('focus', focusInput)
+  }, [])
+
+  useEffect(() => {
+    chrome.windows.getCurrent((windowInfo) => {
+      if (windowInfo.id === undefined) return
+      panelWindowId.current = windowInfo.id
+    })
   }, [])
 
   useEffect(() => {
@@ -200,6 +208,95 @@ export default function App() {
     return 'Idle'
   }, [saveState])
 
+  const saveNow = useCallback(async () => {
+    const now = Date.now()
+    setSaveState('saving')
+    const currentNote = noteStateRef.current
+    const nextCreatedAt = createdAtRef.current ?? (currentNote.trim() ? now : null)
+    const entry = await fetchContext()
+    const baseContexts = contextsRef.current
+    const nextContexts = entry ? mergeContext(entry, baseContexts) : baseContexts
+    const record: NoteRecord = {
+      note: currentNote,
+      createdAt: nextCreatedAt,
+      updatedAt: now,
+      contexts: nextContexts,
+    }
+
+    return new Promise<void>((resolve) => {
+      chrome.storage.local.set({ [STORAGE_KEY]: record }, () => {
+        setCreatedAt(nextCreatedAt)
+        setUpdatedAt(now)
+        setContexts(nextContexts)
+        createdAtRef.current = nextCreatedAt
+        updatedAtRef.current = now
+        contextsRef.current = nextContexts
+        setSaveState('saved')
+        window.setTimeout(() => setSaveState('idle'), 1200)
+        resolve()
+      })
+    })
+  }, [])
+
+  const closePanel = useCallback(() => {
+    const windowId = panelWindowId.current
+    if (windowId === null) {
+      window.close()
+      return
+    }
+
+    if (chrome.sidePanel?.close) {
+      chrome.sidePanel.close({ windowId }, () => {
+        window.close()
+      })
+      return
+    }
+
+    window.close()
+  }, [])
+
+  const handleClose = useCallback(async () => {
+    await saveNow()
+    closePanel()
+  }, [saveNow, closePanel])
+
+  useEffect(() => {
+    const handleMessage = (
+      message: { action?: string; windowId?: number },
+      _sender: chrome.runtime.MessageSender,
+      sendResponse?: (response?: { handled: boolean }) => void,
+    ) => {
+      if (message?.action !== 'requestClose') return
+      const isSameWindow = message.windowId === undefined
+        || panelWindowId.current === null
+        || message.windowId === panelWindowId.current
+      if (!isSameWindow) {
+        sendResponse?.({ handled: false })
+        return
+      }
+      sendResponse?.({ handled: true })
+      handleClose()
+    }
+
+    chrome.runtime.onMessage.addListener(handleMessage)
+    return () => chrome.runtime.onMessage.removeListener(handleMessage)
+  }, [handleClose])
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase()
+      const isMacShortcut = event.metaKey && event.shiftKey && key === 'l'
+      const isWindowsShortcut = event.ctrlKey && event.shiftKey && key === 'l'
+      if (isMacShortcut || isWindowsShortcut) {
+        event.preventDefault()
+        handleClose()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [handleClose])
+
   const handleExport = () => {
     const record: NoteRecord = {
       note,
@@ -230,7 +327,7 @@ export default function App() {
           <button className="export-button" onClick={handleExport}>
             Export
           </button>
-          <button className="close-button" onClick={() => window.close()} aria-label="Close sidebar">
+          <button className="close-button" onClick={handleClose} aria-label="Close sidebar">
             x
           </button>
         </div>
