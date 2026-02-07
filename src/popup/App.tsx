@@ -20,10 +20,10 @@ export default function App() {
     <div className="webnotes-theme popup-shell">
       <div className="popup-card">
         <div className="popup-title">{APP_NAME}</div>
-        <div className="popup-subtitle">Quick markdown notes in your sidebar.</div>
+        <div className="popup-subtitle">Notes for the current page.</div>
 
         <button className="open-button" onClick={handleOpenSidePanel}>
-          Open Scratch Pad
+          Open Page Note
         </button>
 
         <div className="popup-shortcut">

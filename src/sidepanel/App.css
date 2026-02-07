@@ -70,6 +70,20 @@ body {
   font-size: 0.85rem;
   color: var(--muted);
   margin-top: 0.2rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.brand-url {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 0.15rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .close-button {
@@ -175,29 +189,136 @@ body {
 .context-wrap {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.5rem;
+  position: relative;
 }
 
-.context-header-row {
+.context-statusbar {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 1rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
 }
 
-.context-header {
-  font-size: 0.9rem;
+.context-statusbar:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+
+.context-statusbar:focus-visible {
+  outline: 2px solid rgba(39, 106, 106, 0.35);
+  border-color: rgba(39, 106, 106, 0.4);
+}
+
+.context-status-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.context-status-title {
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.context-status-detail {
+  font-size: 0.78rem;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.context-status-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+}
+
+.context-status-time {
+  font-size: 0.68rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.context-status-count {
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.context-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(42, 40, 37, 0.18);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 40;
+  animation: contextFade 180ms ease-out;
+  backdrop-filter: blur(2px);
+}
+
+.context-popover {
+  width: min(560px, calc(100% - 1.5rem));
+  max-height: 70vh;
+  background: var(--bg-surface);
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 1rem;
+  display: grid;
+  gap: 0.9rem;
+  overflow: hidden;
+  animation: contextPop 180ms ease-out;
+}
+
+.context-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.context-popover-title {
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
 }
 
-.context-toggle {
+.context-popover-subtitle {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.2rem;
+}
+
+.context-popover-close {
   border: 1px solid var(--border);
   background: var(--bg-surface);
   color: var(--ink);
-  padding: 0.2rem 0.6rem;
+  padding: 0.3rem 0.7rem;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -205,15 +326,9 @@ body {
   transition: transform 0.15s ease, box-shadow 0.2s ease;
 }
 
-.context-toggle:hover {
+.context-popover-close:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow);
-}
-
-.context-collapsed {
-  font-size: 0.8rem;
-  color: var(--muted);
-  padding: 0.3rem 0.2rem;
 }
 
 .context-empty {
@@ -225,87 +340,103 @@ body {
   border: 1px dashed var(--border);
 }
 
-.context-list {
+.context-feed {
+  position: relative;
   display: grid;
-  gap: 0.6rem;
-  max-height: 160px;
+  gap: 0.75rem;
+  max-height: 50vh;
   overflow-y: auto;
-  padding-right: 0.25rem;
+  padding-left: 1.2rem;
+  padding-right: 0.3rem;
 }
 
-.context-preview {
-  display: block;
-  text-decoration: none;
+.context-feed::before {
+  content: '';
+  position: absolute;
+  left: 0.4rem;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  width: 1px;
+  background: var(--border);
+}
+
+.context-feed-item {
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 12px;
   background: var(--bg-surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 0.6rem 0.75rem;
   color: inherit;
+  text-decoration: none;
   box-shadow: var(--shadow);
-}
-
-.context-preview-title {
-  font-weight: 600;
-  font-size: 0.88rem;
-  margin-bottom: 0.2rem;
-}
-
-.context-preview-snippet,
-.context-preview-url {
-  font-size: 0.78rem;
-  color: var(--muted);
-  margin-bottom: 0.35rem;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.context-item {
-  display: block;
-  text-decoration: none;
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 0.7rem 0.85rem;
-  color: inherit;
   transition: transform 0.15s ease, box-shadow 0.2s ease;
 }
 
-.context-item:hover {
+.context-feed-item::before {
+  content: '';
+  position: absolute;
+  left: -1.05rem;
+  top: 0.9rem;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.context-feed-item:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow);
 }
 
-.context-title {
+.context-feed-title {
   font-weight: 600;
   font-size: 0.9rem;
-  margin-bottom: 0.2rem;
 }
 
-.context-url {
+.context-feed-url {
   font-size: 0.78rem;
   color: var(--muted);
   word-break: break-word;
-  margin-bottom: 0.35rem;
 }
 
-.context-snippet {
+.context-feed-snippet {
   font-size: 0.8rem;
   color: var(--ink);
   font-style: italic;
-  margin-bottom: 0.35rem;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.context-time {
+.context-feed-time {
   font-size: 0.72rem;
   color: var(--accent);
   letter-spacing: 0.03em;
   text-transform: uppercase;
+}
+
+@keyframes contextFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes contextPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes panelIn {
