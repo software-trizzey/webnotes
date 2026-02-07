@@ -20,8 +20,19 @@ body {
 
 .panel-header {
   display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.brand {
+  flex: 1;
+}
+
+.brand-row {
+  display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
 }
 
 .panel-actions {

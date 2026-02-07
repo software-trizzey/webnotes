@@ -357,7 +357,8 @@ export default function App() {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `webnotes-${new Date().toISOString().slice(0, 10)}.md`
+    const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')
+    link.download = `webnotes-${timestamp}.md`
     document.body.appendChild(link)
     link.click()
     link.remove()
@@ -368,16 +369,18 @@ export default function App() {
     <div className="webnotes-theme panel-shell">
       <header className="panel-header">
         <div className="brand">
-          <div className="brand-title">{APP_NAME}</div>
-          <div className="brand-subtitle">Global markdown scratch pad</div>
-        </div>
-        <div className="panel-actions">
-          <button className="export-button" onClick={handleExport}>
-            Export
-          </button>
-          <button className="close-button" onClick={handleClose} aria-label="Close sidebar">
-            x
-          </button>
+          <div className="brand-row">
+            <div className="brand-title">{APP_NAME}</div>
+            <div className="panel-actions">
+              <button className="export-button" onClick={handleExport}>
+                Export
+              </button>
+              <button className="close-button" onClick={handleClose} aria-label="Close sidebar">
+                x
+              </button>
+            </div>
+          </div>
+          <div className="brand-subtitle">A markdown scratch pad in your browser</div>
         </div>
       </header>
 
@@ -404,7 +407,7 @@ export default function App() {
 
       <section className="context-wrap">
         <div className="context-header-row">
-          <div className="context-header">Recent context</div>
+          <div className="context-header">Recent activity</div>
           <button
             className="context-toggle"
             type="button"
