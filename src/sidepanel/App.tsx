@@ -383,11 +383,7 @@ export default function App() {
 
       <section className="meta-row">
         <div className="meta-inline">
-          <span className="meta-label">Created</span>
-          <span className="meta-value">{formatTimestamp(createdAt)}</span>
-        </div>
-        <div className="meta-inline">
-          <span className="meta-label">Last edited</span>
+          <span className="meta-label">Edited</span>
           <span className="meta-value">{formatTimestamp(updatedAt)}</span>
         </div>
         <div className={`save-pill ${saveState}`}>

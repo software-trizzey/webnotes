@@ -79,39 +79,42 @@ body {
 }
 
 .meta-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.75rem 4.5rem 0.75rem 1rem;
   border-radius: 14px;
   background: var(--bg-surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
 }
 
-.meta-item {
+.meta-inline {
   display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
+  align-items: baseline;
+  gap: 0.45rem;
 }
 
 .meta-label {
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
 .meta-value {
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   color: var(--ink);
 }
 
 .save-pill {
-  padding: 0.35rem 0.75rem;
+  position: absolute;
+  top: 0.6rem;
+  right: 0.75rem;
+  padding: 0.25rem 0.6rem;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.65rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
