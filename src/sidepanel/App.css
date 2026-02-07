@@ -216,6 +216,17 @@ body {
   margin-bottom: 0.35rem;
 }
 
+.context-snippet {
+  font-size: 0.8rem;
+  color: var(--ink);
+  font-style: italic;
+  margin-bottom: 0.35rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .context-time {
   font-size: 0.72rem;
   color: var(--accent);

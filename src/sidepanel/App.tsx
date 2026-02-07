@@ -7,6 +7,7 @@ type ContextEntry = {
   title: string
   url: string
   timestamp: number
+  selectionText?: string
 }
 
 type NoteRecord = {
@@ -14,6 +15,7 @@ type NoteRecord = {
   createdAt: number | null
   updatedAt: number | null
   contexts: ContextEntry[]
+  lastSelectionHash?: string | null
 }
 
 const STORAGE_KEY = 'webnotes'
@@ -40,6 +42,25 @@ const formatTimestampForExport = (timestamp: number | null) => {
   return new Date(timestamp).toLocaleString('en-US')
 }
 
+const normalizeSelection = (selection: string) => selection.replace(/\s+/g, ' ').trim()
+
+const buildSelectionBlock = (entry: ContextEntry) => {
+  const selection = entry.selectionText?.trim()
+  if (!selection) return ''
+  const quoted = selection
+    .split(/\r?\n/)
+    .map((line) => `> ${line}`)
+    .join('\n')
+  const sourceLine = `- Source: [${entry.title}](${entry.url}) (${formatTimestampForExport(entry.timestamp)})`
+  return `${quoted}\n${sourceLine}`
+}
+
+const buildSelectionHash = (entry: ContextEntry) => {
+  const selection = entry.selectionText?.trim()
+  if (!selection) return null
+  return `${entry.url}::${normalizeSelection(selection)}`
+}
+
 const buildExportMarkdown = (record: NoteRecord) => {
   const headerLines = [
     '# WebNotes',
@@ -53,9 +74,15 @@ const buildExportMarkdown = (record: NoteRecord) => {
   ]
 
   const contextLines = record.contexts.length
-    ? record.contexts.map((entry) => (
-      `- [${entry.title}](${entry.url}) - ${formatTimestampForExport(entry.timestamp)}`
-    ))
+    ? record.contexts.flatMap((entry) => {
+      const baseLine = `- [${entry.title}](${entry.url}) - ${formatTimestampForExport(entry.timestamp)}`
+      const selection = entry.selectionText?.trim()
+      if (!selection) return [baseLine]
+      return [
+        baseLine,
+        `  - Snippet: "${normalizeSelection(selection)}"`,
+      ]
+    })
     : ['- (none)']
 
   return [...headerLines, ...contextLines, ''].join('\n')
@@ -84,6 +111,7 @@ const fetchContext = () => new Promise<ContextEntry | null>((resolve) => {
         title: response.title,
         url: response.url,
         timestamp: Date.now(),
+        selectionText: typeof response.selectionText === 'string' ? response.selectionText : undefined,
       })
     })
   })
@@ -102,6 +130,7 @@ export default function App() {
   const createdAtRef = useRef<number | null>(createdAt)
   const updatedAtRef = useRef<number | null>(updatedAt)
   const contextsRef = useRef<ContextEntry[]>(contexts)
+  const lastSelectionHashRef = useRef<string | null>(null)
   const skipInitialSave = useRef(true)
 
   useEffect(() => {
@@ -112,6 +141,7 @@ export default function App() {
         setCreatedAt(record.createdAt ?? null)
         setUpdatedAt(record.updatedAt ?? null)
         setContexts(record.contexts ?? [])
+        lastSelectionHashRef.current = record.lastSelectionHash ?? null
       }
       setIsReady(true)
     })
@@ -151,13 +181,27 @@ export default function App() {
     if (!isReady) return
     fetchContext().then((entry) => {
       if (!entry) return
+      const selectionHash = buildSelectionHash(entry)
+      const shouldCaptureSelection = selectionHash && selectionHash !== lastSelectionHashRef.current
+      let nextNote = noteStateRef.current
+      if (shouldCaptureSelection) {
+        const block = buildSelectionBlock(entry)
+        if (block) {
+          const trimmed = nextNote.trimEnd()
+          nextNote = trimmed ? `${trimmed}\n\n${block}\n` : `${block}\n`
+          noteStateRef.current = nextNote
+          setNote(nextNote)
+          lastSelectionHashRef.current = selectionHash
+        }
+      }
       setContexts((previous) => {
         const nextContexts = mergeContext(entry, previous)
         const record: NoteRecord = {
-          note: noteStateRef.current,
+          note: nextNote,
           createdAt: createdAtRef.current,
           updatedAt: updatedAtRef.current,
           contexts: nextContexts,
+          lastSelectionHash: lastSelectionHashRef.current,
         }
         chrome.storage.local.set({ [STORAGE_KEY]: record })
         return nextContexts
@@ -184,6 +228,7 @@ export default function App() {
         createdAt: nextCreatedAt,
         updatedAt: now,
         contexts: nextContexts,
+        lastSelectionHash: lastSelectionHashRef.current,
       }
 
       setCreatedAt(nextCreatedAt)
@@ -221,6 +266,7 @@ export default function App() {
       createdAt: nextCreatedAt,
       updatedAt: now,
       contexts: nextContexts,
+      lastSelectionHash: lastSelectionHashRef.current,
     }
 
     return new Promise<void>((resolve) => {
@@ -303,6 +349,7 @@ export default function App() {
       createdAt,
       updatedAt,
       contexts,
+      lastSelectionHash: lastSelectionHashRef.current,
     }
     const markdown = buildExportMarkdown(record)
     const blob = new Blob([markdown], { type: 'text/markdown' })
@@ -374,6 +421,9 @@ export default function App() {
               >
                 <div className="context-title">{entry.title}</div>
                 <div className="context-url">{entry.url}</div>
+                {entry.selectionText ? (
+                  <div className="context-snippet">"{normalizeSelection(entry.selectionText)}"</div>
+                ) : null}
                 <div className="context-time">{formatTimestamp(entry.timestamp)}</div>
               </a>
             ))}
