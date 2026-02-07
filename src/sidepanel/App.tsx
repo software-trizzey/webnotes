@@ -124,6 +124,7 @@ export default function App() {
   const [contexts, setContexts] = useState<ContextEntry[]>([])
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle')
   const [isReady, setIsReady] = useState(false)
+  const [isContextOpen, setIsContextOpen] = useState(false)
   const noteRef = useRef<HTMLTextAreaElement>(null)
   const panelWindowId = useRef<number | null>(null)
   const noteStateRef = useRef(note)
@@ -381,11 +382,11 @@ export default function App() {
       </header>
 
       <section className="meta-row">
-        <div className="meta-item">
+        <div className="meta-inline">
           <span className="meta-label">Created</span>
           <span className="meta-value">{formatTimestamp(createdAt)}</span>
         </div>
-        <div className="meta-item">
+        <div className="meta-inline">
           <span className="meta-label">Last edited</span>
           <span className="meta-value">{formatTimestamp(updatedAt)}</span>
         </div>
@@ -406,28 +407,59 @@ export default function App() {
       </main>
 
       <section className="context-wrap">
-        <div className="context-header">Recent context</div>
-        {contexts.length === 0 ? (
-          <div className="context-empty">Open a page to capture its title and link.</div>
+        <div className="context-header-row">
+          <div className="context-header">Recent context</div>
+          <button
+            className="context-toggle"
+            type="button"
+            onClick={() => setIsContextOpen((value) => !value)}
+            aria-expanded={isContextOpen}
+          >
+            {isContextOpen ? 'Hide' : `Show (${contexts.length})`}
+          </button>
+        </div>
+        {isContextOpen ? (
+          contexts.length === 0 ? (
+            <div className="context-empty">Open a page to capture its title and link.</div>
+          ) : (
+            <div className="context-list">
+              {contexts.map((entry) => (
+                <a
+                  key={`${entry.timestamp}-${entry.url}`}
+                  className="context-item"
+                  href={entry.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <div className="context-title">{entry.title}</div>
+                  <div className="context-url">{entry.url}</div>
+                  {entry.selectionText ? (
+                    <div className="context-snippet">"{normalizeSelection(entry.selectionText)}"</div>
+                  ) : null}
+                  <div className="context-time">{formatTimestamp(entry.timestamp)}</div>
+                </a>
+              ))}
+            </div>
+          )
         ) : (
-          <div className="context-list">
-            {contexts.map((entry) => (
-              <a
-                key={`${entry.timestamp}-${entry.url}`}
-                className="context-item"
-                href={entry.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <div className="context-title">{entry.title}</div>
-                <div className="context-url">{entry.url}</div>
-                {entry.selectionText ? (
-                  <div className="context-snippet">"{normalizeSelection(entry.selectionText)}"</div>
-                ) : null}
-                <div className="context-time">{formatTimestamp(entry.timestamp)}</div>
-              </a>
-            ))}
-          </div>
+          contexts.length === 0 ? (
+            <div className="context-collapsed">Open a page to capture its title and link.</div>
+          ) : (
+            <a
+              className="context-preview"
+              href={contexts[0].url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <div className="context-preview-title">{contexts[0].title}</div>
+              {contexts[0].selectionText ? (
+                <div className="context-preview-snippet">"{normalizeSelection(contexts[0].selectionText)}"</div>
+              ) : (
+                <div className="context-preview-url">{contexts[0].url}</div>
+              )}
+              <div className="context-time">{formatTimestamp(contexts[0].timestamp)}</div>
+            </a>
+          )
         )}
       </section>
     </div>
